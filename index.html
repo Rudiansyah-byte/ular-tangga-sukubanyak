@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Ular Tangga Petualangan Suku Banyak</title>
+<meta name="claude:search" content="Game ular tangga edukasi matematika untuk SMA kelas 11/12 dengan materi suku banyak (polinomial). Satu atau dua pemain melempar dadu, menjawab soal pilihan ganda, naik tangga, turun ular, dan berlomba mencapai kotak 100. Tampilan cerah bertema papan tulis kelas.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg1:#fff4d6;--bg2:#cfeeff;--card:#fff;--ink:#1f2a44;--mut:#5b6785;--pri:#6c3df4;--ok:#16a34a;--no:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg1:#2b2250;--bg2:#12304a;--card:#1d2540;--ink:#eef1ff;--mut:#aab4d6}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;color:var(--ink);background:linear-gradient(135deg,var(--bg1),var(--bg2));min-height:100vh}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 18px}
+h1{margin:0;font-size:clamp(18px,3vw,30px);font-weight:900;letter-spacing:.3px}
+h1 small{display:block;font-size:.5em;font-weight:600;color:var(--mut)}
+.btn{border:0;border-radius:14px;padding:10px 18px;font:inherit;font-weight:800;cursor:pointer;color:#fff;background:var(--pri);box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .1s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.btn.o{background:#f59e0b}.btn.g{background:var(--ok)}.btn.r{background:#ef4444}.btn:disabled{opacity:.5;cursor:not-allowed}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:16px;padding:0 18px 18px;max-width:1200px;margin:auto}
+
+.wrap{background:#fff;border-radius:18px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);border:7px solid #7cc242}
+.board{position:relative;aspect-ratio:600/640;width:100%}
+.grid{position:absolute;inset:0 0 auto 0;height:93.75%;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);gap:0;outline:3px solid #3aa0e8}
+.cell{border-radius:0;position:relative;font-weight:700;font-size:clamp(8px,1.5vw,14px);padding:2px 4px;text-align:right;border:1px dashed rgba(255,255,255,.85)}
+.cell.f{background:linear-gradient(135deg,#ffd23f,#ff7a18 55%,#e11d74);color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.45);font-size:clamp(12px,3vw,26px);text-align:left;font-weight:900;border:2px solid #fff}
+.start{position:absolute;left:0;bottom:0;width:100%;height:6.25%;display:flex;align-items:center;padding-left:3%;font-weight:900;color:var(--mut);font-size:clamp(11px,1.8vw,16px)}
+svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pawn{position:absolute;width:5.2%;aspect-ratio:1;transform:translate(-50%,-50%);transition:left .28s ease,top .28s ease;z-index:5;pointer-events:none}
+.pawn.slow{transition:left 1.5s cubic-bezier(.6,0,.3,1),top 1.5s cubic-bezier(.6,0,.3,1)}
+.pawn i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;font-style:normal;font-size:clamp(9px,1.9vw,19px);border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.pawn.hop i{animation:hop .3s}.pawn.slow i{animation:wob 1.5s}
+@keyframes hop{50%{transform:translateY(-70%) scale(1.15)}}
+@keyframes wob{25%{transform:rotate(-25deg) scale(1.3)}75%{transform:rotate(25deg) scale(1.3)}}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 6px 16px rgba(0,0,0,.14)}
+.pl{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;border:3px solid transparent;margin-bottom:6px}
+.pl.on{border-color:var(--pri);background:rgba(108,61,244,.12)}
+.pl b{flex:1}.pl .s{font-size:22px;font-weight:900}.pl .t{font-size:12px;color:var(--mut)}
+.dice{display:flex;align-items:center;gap:14px}
+#dice{font-size:72px;line-height:1;border:0;background:#fff;color:#1f2a44;border-radius:18px;width:96px;height:96px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.25),inset 0 0 0 4px #6c3df4}
+#dice:disabled{opacity:.6;cursor:not-allowed}#dice.roll{animation:sh .15s infinite}
+@keyframes sh{50%{transform:rotate(15deg) scale(1.08)}}
+#msg{font-weight:700;min-height:44px}
+.ov2{position:fixed;inset:0;background:rgba(15,20,45,.72);display:grid;place-items:center;padding:14px;z-index:50;overflow:auto}
+.hide{display:none!important}
+.modal{background:var(--card);border-radius:22px;max-width:560px;width:100%;padding:20px;border:5px solid var(--pri);box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.modal h2{margin:0 0 8px}.tag{display:inline-block;background:var(--pri);color:#fff;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:800}
+.q{font-size:clamp(16px,2.4vw,20px);font-weight:700;margin:12px 0}
+.opt{display:flex;gap:10px;width:100%;text-align:left;padding:11px 14px;margin:6px 0;border-radius:14px;border:3px solid #c9cfee;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--pri);background:rgba(108,61,244,.1)}
+.opt b{background:#e5e1ff;color:#3b1fb5;border-radius:8px;min-width:28px;text-align:center}
+.opt.ok{border-color:var(--ok);background:rgba(22,163,74,.2)}.opt.no{border-color:var(--no);background:rgba(220,38,38,.2)}
+.fb{border-radius:14px;padding:10px 14px;margin-top:10px;font-weight:700;line-height:1.5}
+.fb.ok{background:rgba(22,163,74,.18)}.fb.no{background:rgba(220,38,38,.18)}
+.help li{margin:6px 0;line-height:1.45}
+.setup label{display:block;margin:8px 0;font-weight:700}
+.setup input[type=text]{padding:8px 12px;border-radius:10px;border:2px solid #c9cfee;font:inherit;width:60%;margin-left:8px}
+.trophy{font-size:80px;text-align:center;animation:hop .8s infinite alternate}
+.center{text-align:center}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 12px;max-width:1200px;margin:auto}
+.tabs button{flex:1;min-width:130px;border:3px solid var(--pri);background:var(--card);color:var(--ink);border-radius:14px;padding:10px;font:inherit;font-weight:800;cursor:pointer}
+.tabs button.on{background:var(--pri);color:#fff}
+.pane2{max-width:900px;margin:auto;padding:0 18px 24px}
+.pane2 h2{margin:0 0 8px}.pane2 .card{margin-bottom:12px}.pane2 h3{margin:0 0 6px;color:var(--pri)}
+.pane2 p,.pane2 li{line-height:1.6}.mx{font-family:Cambria,"Times New Roman",serif;background:rgba(108,61,244,.1);border-radius:10px;padding:6px 12px;display:block;margin:6px 0;font-size:1.05em}
+.pane2 textarea,.pane2 input[type=text],.pane2 select{width:100%;border:2px solid #c9cfee;border-radius:10px;padding:8px;font:inherit;background:var(--card);color:var(--ink)}
+.rr{display:flex;gap:10px;align-items:center;margin:6px 0}.rr span{flex:1}.rr select{width:auto}
+@keyframes rb{0%{background:#ff4d4d}20%{background:#ffb703}40%{background:#4ade80}60%{background:#38bdf8}80%{background:#a78bfa}100%{background:#ff4d4d}}
+.cell.f.win{animation:rb 1.2s linear infinite;color:#fff;box-shadow:0 0 0 3px #fff,0 0 18px 6px #ffd54a;z-index:3;transform:scale(1.15)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+#confetti i{position:absolute;top:-24px;border-radius:2px;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
+.winm{border:6px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(90deg,#ff4d4d,#ffb703,#4ade80,#38bdf8,#a78bfa,#ff4d4d) border-box;background-size:auto,300% 100%;animation:bd 3s linear infinite}
+@keyframes bd{to{background-position:0 0,300% 0}}
+#wname{background:linear-gradient(90deg,#ff4d4d,#f59e0b,#16a34a,#2563eb,#9333ea);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:clamp(22px,4vw,34px)}
+button{touch-action:manipulation}.modal{max-height:94vh;overflow:auto}
+@media(max-width:820px) and (orientation:portrait){
+ main{grid-template-columns:1fr}.side{display:contents}.wrap{order:1}
+ .side>.card:nth-child(1){order:0}
+ .side>.card:nth-child(2){order:2;position:sticky;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:20;box-shadow:0 -2px 14px rgba(0,0,0,.3)}
+ .side>.card:nth-child(3){order:3}
+ .tabs button{min-width:46%}}
+@media(orientation:landscape) and (max-height:900px){
+ header{padding:4px 14px}h1{font-size:clamp(14px,2.4vw,24px)}h1 small{display:none}
+ .btn{padding:6px 12px;font-size:13px}.tabs{padding:0 14px 6px}.tabs button{padding:5px;font-size:13px;min-width:110px}
+ main{grid-template-columns:auto minmax(230px,1fr);align-items:start;padding:0 14px 10px}
+ .wrap{width:max-content;max-width:100%}
+ .board{width:calc((100vh - 124px)*.9375);min-width:260px}
+ .side{max-height:calc(100vh - 100px);overflow:auto;gap:8px}
+ #dice{width:70px;height:70px;font-size:50px}.card{padding:10px}.pl{padding:6px}.pl .s{font-size:18px}
+ .modal{padding:14px}.q{margin:6px 0}.opt{padding:7px 12px;margin:4px 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<header>
+ <h1>🐍 ULAR TANGGA PETUALANGAN SUKU BANYAK<small>Media belajar matematika SMA kelas 11/12</small></h1>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn o" id="bHelp">📖 Petunjuk</button><button class="btn" id="mus">🎵 Musik</button><button class="btn" id="mute">🔊 Suara</button><button class="btn r" id="bReset">🔄 ULANGI</button></div>
+</header>
+<nav class="tabs"><button data-t="tuj">🎯 Tujuan Pembelajaran</button><button data-t="mat">📚 Materi Ajar</button><button data-t="game">🎲 Latihan Soal (Game)</button><button data-t="ref">🪞 Refleksi</button></nav>
+<section id="p-tuj" class="pane2"><div class="card"><h2>🎯 Tujuan Pembelajaran</h2><p>Setelah mempelajari materi dan bermain game ini, kamu mampu:</p><ol id="tjl"></ol><p><b>Alur belajar:</b> baca Tujuan → pelajari Materi Ajar → kerjakan Latihan Soal lewat game → isi Refleksi.</p><button class="btn" onclick="showTab('mat')">Lanjut ke Materi ➜</button></div></section>
+<section id="p-mat" class="pane2 hide"><h2>📚 Materi Ajar: Suku Banyak</h2>
+<div class="card"><h3>1. Pengertian dan bentuk umum</h3><p>Suku banyak (polinomial) dalam x adalah bentuk aljabar dengan pangkat x bilangan bulat tak negatif.</p><span class="mx">f(x) = aₙxⁿ + aₙ₋₁xⁿ⁻¹ + … + a₁x + a₀,  aₙ ≠ 0</span><p>Contoh: 2x³ − 3x + 1 adalah suku banyak. √x + 5 dan 3/x + 2 bukan suku banyak.</p></div>
+<div class="card"><h3>2. Derajat, koefisien, dan konstanta</h3><p>Derajat adalah pangkat tertinggi variabel. Koefisien adalah angka di depan variabel. Konstanta adalah suku tanpa variabel (a₀).</p><span class="mx">f(x) = 5x⁴ − 2x² + 7x − 1 → derajat 4, koefisien x² = −2, konstanta = −1</span></div>
+<div class="card"><h3>3. Penjumlahan, pengurangan, dan perkalian</h3><p>Jumlahkan atau kurangkan suku-suku sejenis. Pada perkalian, setiap suku dikalikan dan derajat hasil adalah jumlah derajat kedua suku banyak.</p><span class="mx">(x² + 3x − 2) + (2x² − x + 5) = 3x² + 2x + 3</span><span class="mx">(2x − 1)(x + 4) = 2x² + 7x − 4</span></div>
+<div class="card"><h3>4. Pembagian suku banyak</h3><p>Jika f(x) dibagi P(x), maka dengan hasil bagi H(x) dan sisa S(x):</p><span class="mx">f(x) = P(x) · H(x) + S(x),  derajat S(x) < derajat P(x)</span><p>Untuk pembagi (x − k) gunakan <b>metode Horner</b>. Contoh (x³ + 2x² − 5x − 6) : (x − 2), dengan k = 2:</p><span class="mx">koefisien: 1, 2, −5, −6 → 1, 4, 3, 0</span><p>Hasil bagi x² + 4x + 3 dan sisa 0.</p></div>
+<div class="card"><h3>5. Nilai suku banyak (substitusi)</h3><p>Nilai f(k) diperoleh dengan mengganti x dengan k.</p><span class="mx">f(x) = 2x² − 5x + 1 → f(−1) = 2 + 5 + 1 = 8</span></div>
+<div class="card"><h3>6. Teorema sisa</h3><p>Jika f(x) dibagi (x − k), sisanya f(k). Jika dibagi (ax − b), sisanya f(b/a).</p><span class="mx">f(x) = x³ + 2x² − x + 5 dibagi (x − 2) → sisa f(2) = 19</span></div>
+<div class="card"><h3>7. Teorema faktor</h3><p>(x − k) adalah faktor f(x) jika dan hanya jika f(k) = 0. Akar rasional dicari dari pembagi konstanta.</p><span class="mx">f(x) = x³ − 2x² − 5x + 6 → f(1) = 0, jadi (x − 1) faktor</span><button class="btn g" onclick="showTab('game')">Siap berlatih! 🎲</button></div></section>
+<main id="p-game" class="pane hide">
+ <div class="wrap"><div class="board" id="board"><div class="grid" id="grid"></div><div class="start">🚩 START</div><svg class="ov" id="ov" viewBox="0 0 600 640"></svg></div></div>
+ <div class="side">
+  <div class="card"><div id="players"></div></div>
+  <div class="card dice"><button id="dice" disabled aria-label="Kocok dadu">⚀</button><div><b id="who">Tekan MULAI</b><div id="msg">Klik dadu untuk melangkah!</div></div></div>
+  <div class="card" style="font-size:14px;color:var(--mut)"><span id="info"></span><br>Dadu dilempar → jawab soal. Benar = +10 poin dan maju sesuai dadu. Salah = diam di tempat.</div>
+ </div>
+</main>
+<section id="p-ref" class="pane2 hide"><div class="card"><h2>🪞 Refleksi Pembelajaran</h2>
+<p id="stat" style="font-weight:800"></p>
+<label>Nama<input type="text" id="rnama" placeholder="Tulis namamu"></label>
+<h3 style="margin-top:14px">Seberapa paham kamu? (1 = belum paham, 4 = sangat paham)</h3><div id="rts"></div>
+<h3 style="margin-top:14px">Pertanyaan refleksi</h3>
+<p>Bagian yang paling saya pahami:<textarea class="rq" data-l="Bagian yang paling saya pahami" rows="2"></textarea></p>
+<p>Bagian yang masih sulit dan perlu dipelajari lagi:<textarea class="rq" data-l="Bagian yang masih sulit" rows="2"></textarea></p>
+<p>Kesalahan yang saya buat di game dan cara memperbaikinya:<textarea class="rq" data-l="Kesalahan dan perbaikan" rows="2"></textarea></p>
+<p>Rencana belajar saya selanjutnya:<textarea class="rq" data-l="Rencana belajar" rows="2"></textarea></p>
+<button class="btn g" onclick="dl()">⬇ Unduh Refleksi (.txt)</button></div></section>
+
+<div class="ov2 hide" id="intro"><div class="modal setup">
+ <h2 class="center">🎲 Selamat Datang, Petualang!</h2>
+ <p class="center" style="margin-top:0">Jawab soal suku banyak, naiki tangga, hindari ular, dan capai kotak <b>100</b> lebih dulu.</p>
+ <label><input type="radio" name="m" value="1" checked> 1 pemain</label>
+ <label><input type="radio" name="m" value="2"> 2 pemain</label>
+ <label>🦊 Pemain 1 <input type="text" id="n0" value="Pemain 1" maxlength="14"></label>
+ <label id="l1" class="hide">🐼 Pemain 2 <input type="text" id="n1" value="Pemain 2" maxlength="14"></label>
+ <div class="center" style="margin-top:14px"><button class="btn g" id="bStart" style="font-size:20px;padding:14px 36px">▶ MULAI</button> <button class="btn o" onclick="$('intro').classList.add('hide');showTab('mat')">← Materi</button></div>
+</div></div>
+
+<div class="ov2 hide" id="qm"><div class="modal">
+ <span class="tag" id="qtag"></span>
+ <div class="q" id="qtext"></div><div id="qopts"></div><div id="qfb"></div>
+ <div class="center"><button class="btn g hide" id="bCont" style="margin-top:12px">LANJUTKAN ➜</button></div>
+</div></div>
+
+<div class="ov2 hide" id="help"><div class="modal help"><h2>📖 Petunjuk Permainan</h2><ol>
+ <li>Tekan <b>MULAI</b>, pilih 1 atau 2 pemain.</li>
+ <li>Klik <b>dadu</b> pada gilirannya. Langsung muncul <b>soal suku banyak</b>.</li>
+ <li>Jawaban <b>benar</b>: +10 poin dan pion maju sebanyak angka dadu. Jawaban <b>salah</b>: tidak ada poin dan pion tetap diam.</li>
+ <li>Jika pion berhenti di kaki <b>tangga 🪜</b>, pion naik ke ujung tangga.</li>
+ <li>Jika pion berhenti di kepala <b>ular 🐍</b>, pion turun ke ekor ular.</li>
+ <li>Setelah membaca pembahasan, tekan <b>LANJUTKAN</b>.</li>
+ <li>Pemain pertama yang mencapai kotak <b>100</b> menang. <b>ULANGI</b> untuk memulai dari awal.</li></ol>
+ <div class="center"><button class="btn" onclick="$('help').classList.add('hide')">Mengerti!</button></div></div></div>
+
+<div class="ov2 hide" id="win"><div class="modal center winm"><div class="trophy">🏆</div><h2 id="wname"></h2><div id="wsc"></div>
+ <button class="btn g" style="margin-top:14px" onclick="resetGame()">🔄 Main Lagi</button></div></div>
+
+<div id="confetti" class="hide"></div>
+<script>
+const $=id=>document.getElementById(id);
+const L={4:25,13:46,27:53,42:63,50:69,66:87,76:97},S={32:10,48:26,56:19,64:41,73:52,88:67,93:75,98:79};
+const COL=['#ef4444','#3b82f6'],EM=['🦊','🐼'];
+const Q=[
+["Manakah yang merupakan suku banyak (polinomial) dalam x?",["x⁻² + 4","2x³ − 3x + 1","√x + 5","3/x + 2"],1,"Suku banyak berbentuk aₙxⁿ + … + a₁x + a₀ dengan pangkat x bilangan bulat tak negatif. Hanya 2x³ − 3x + 1 yang memenuhi."],
+["Derajat suku banyak 5x⁴ − 2x² + 7x − 1 adalah …",["2","4","5","7"],1,"Derajat adalah pangkat tertinggi variabel, yaitu 4."],
+["Koefisien x² pada 3x³ − 4x² + x − 9 adalah …",["3","1","−9","−4"],3,"Suku x² adalah −4x², sehingga koefisiennya −4."],
+["Konstanta pada suku banyak 2x³ + 5x² − 7 adalah …",["2","5","−7","7"],2,"Konstanta adalah suku tanpa variabel, yaitu −7."],
+["f(x) = x² + 3x − 2 dan g(x) = 2x² − x + 5. Maka f(x) + g(x) = …",["3x² + 4x + 3","3x² + 2x + 3","x² + 4x + 7","3x² + 2x − 3"],1,"Jumlahkan suku sejenis: 3x² + (3 − 1)x + (−2 + 5) = 3x² + 2x + 3."],
+["f(x) = 4x³ − 2x + 1 dan g(x) = x³ + x² − 3x + 4. Maka f(x) − g(x) = …",["3x³ + x² − 5x + 5","3x³ − x² − x − 3","3x³ − x² + x − 3","5x³ + x² − 5x + 5"],2,"4x³ − x³ = 3x³; −x²; −2x + 3x = x; 1 − 4 = −3."],
+["Hasil kali (x + 2)(x² − x + 3) adalah …",["x³ + x² + x + 6","x³ − x² + 5x + 6","x³ + 3x² + x + 6","x³ + x² + 5x − 6"],0,"x³ − x² + 3x + 2x² − 2x + 6 = x³ + x² + x + 6."],
+["Hasil kali (2x − 1)(x + 4) adalah …",["2x² + 9x − 4","2x² − 7x − 4","2x² + 7x + 4","2x² + 7x − 4"],3,"2x² + 8x − x − 4 = 2x² + 7x − 4."],
+["Suku banyak f berderajat 3 dan g berderajat 4. Derajat f(x)·g(x) adalah …",["12","4","7","3"],2,"Pada perkalian, derajat dijumlahkan: 3 + 4 = 7."],
+["Hasil bagi dan sisa (x³ + 2x² − 5x − 6) : (x − 2) adalah …",["x² + 4x − 3, sisa 0","x² − 4x + 3, sisa 0","x² + 4x + 3, sisa 0","x² + 2x − 1, sisa 0"],2,"Horner dengan k = 2 pada 1, 2, −5, −6 menghasilkan 1, 4, 3, 0. Jadi hasil bagi x² + 4x + 3, sisa 0."],
+["Hasil bagi dan sisa (2x³ − 3x² + x + 4) : (x − 1) adalah …",["hasil 2x² − x, sisa 4","hasil 2x² − x + 1, sisa 5","hasil 2x² + x, sisa 4","hasil 2x² − 5x, sisa 4"],0,"Horner k = 1: 2, −1, 0, 4. Hasil 2x² − x, sisa 4."],
+["Nilai f(x) = x³ − 2x² + 3x − 4 untuk x = 2 adalah …",["−2","2","4","6"],1,"Substitusi: 8 − 8 + 6 − 4 = 2."],
+["Jika f(x) = 2x² − 5x + 1, maka f(−1) = …",["−6","4","8","−2"],2,"2(1) − 5(−1) + 1 = 2 + 5 + 1 = 8."],
+["Sisa pembagian f(x) = x³ + 2x² − x + 5 oleh (x − 2) adalah …",["15","11","23","19"],3,"Teorema sisa: f(2) = 8 + 8 − 2 + 5 = 19."],
+["Sisa pembagian f(x) = 2x³ − x² + 3x − 1 oleh (x + 1) adalah …",["−7","−5","5","7"],0,"Teorema sisa: f(−1) = −2 − 1 − 3 − 1 = −7."],
+["Suku banyak x³ − 3x + k dibagi (x − 2) bersisa 5. Nilai k adalah …",["1","3","5","7"],1,"f(2) = 8 − 6 + k = 5, sehingga k = 3."],
+["Manakah faktor dari f(x) = x³ − 2x² − 5x + 6?",["(x + 1)","(x − 2)","(x − 1)","(x + 3)"],2,"Teorema faktor: f(1) = 1 − 2 − 5 + 6 = 0, jadi (x − 1) faktor. Yang lain tidak menghasilkan 0."],
+["Jika (x − 2) faktor dari x³ + px² − x − 2, nilai p adalah …",["1","2","−2","−1"],3,"f(2) = 8 + 4p − 2 − 2 = 0, sehingga 4 + 4p = 0 dan p = −1."],
+["Sisa pembagian f(x) = 4x² + 2x − 3 oleh (2x − 1) adalah …",["1","−3","−1","3"],2,"Akar pembagi x = ½. f(½) = 1 + 1 − 3 = −1."],
+["Hasil bagi (x² − 9) : (x − 3) adalah …",["x + 3","x − 3","x² + 3","x + 9"],0,"x² − 9 = (x − 3)(x + 3), jadi hasil baginya x + 3."],
+["f(x) dibagi (x − 1) bersisa 3 dan dibagi (x + 2) bersisa −3. Sisa pembagian oleh x² + x − 2 adalah …",["x + 2","2x − 1","3x","2x + 1"],3,"Sisa = ax + b. f(1) = a + b = 3 dan f(−2) = −2a + b = −3. Diperoleh a = 2, b = 1."],
+["Suku banyak berderajat 5 dibagi suku banyak berderajat 2. Hasil baginya berderajat …",["2","3","5","7"],1,"Derajat hasil bagi = 5 − 2 = 3."]
+];
+let P=[],cur=0,busy=true,deck=[],mode=1,lastOK=false,cq=null;
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function xy(n){if(!n)return[30,620];const i=n-1,r=i/10|0,c=r%2?9-i%10:i%10;return[c*60+30,(9-r)*60+30]}
+// papan
+(function(){let h='';for(let r=9;r>=0;r--)for(let c=0;c<10;c++){const n=r*10+(r%2?9-c:c)+1,w=(c+r)%2,dk=(r*3+c)%4<2;
+ const bg=w?(dk?'#1e90e6':'#52b6ea'):((r+c*2)%4<2?'#ffffff':'#fdfbdc'),tc=w&&dk?'#fff':'#1c8fd6';
+ h+=n==100?'<div class="cell f">100</div>':`<div class="cell" style="background:${bg};color:${tc}">${n}</div>`}$('grid').innerHTML=h;
+ let s='';
+ for(let n=2;n<100;n++)if((n*7)%11<2){const[x,y]=xy(n),X=x-27,Y=y+27;s+=`<g fill="#5fae2a"><polygon points="${X},${Y} ${X+3},${Y-12} ${X+6},${Y}"/><polygon points="${X+5},${Y} ${X+10},${Y-16} ${X+14},${Y}"/><polygon points="${X+12},${Y} ${X+17},${Y-11} ${X+20},${Y}"/></g>`}
+ const LC=[['#e11d2e','#7f1017'],['#16883a','#0a4a1d'],['#2563eb','#102f8c'],['#f5b81c','#a46a00']];let j=0;
+ for(const a in L){const[c,dk]=LC[j++%4],[x1,y1]=xy(+a),[x2,y2]=xy(L[a]),d=Math.hypot(x2-x1,y2-y1),nx=-(y2-y1)/d*7,ny=(x2-x1)/d*7;
+  let g=`<line x1="${x1+nx}" y1="${y1+ny}" x2="${x2+nx}" y2="${y2+ny}"/><line x1="${x1-nx}" y1="${y1-ny}" x2="${x2-nx}" y2="${y2-ny}"/>`;
+  for(let t=14;t<d-6;t+=15){const px=x1+(x2-x1)*t/d,py=y1+(y2-y1)*t/d;g+=`<line x1="${px+nx}" y1="${py+ny}" x2="${px-nx}" y2="${py-ny}"/>`}
+  s+=`<g stroke="${dk}" stroke-width="7" stroke-linecap="round">${g}</g><g stroke="${c}" stroke-width="4" stroke-linecap="round">${g}</g>`}
+ const SC=[['#f6b01e','#e8731a'],['#2147d6','#6fb0ff'],['#1f9a33','#7be07b'],['#c1121f','#ff7b7b']];let k=0;
+ for(const a in S){const[c,sp]=SC[k++%4],[x1,y1]=xy(+a),[x2,y2]=xy(S[a]),d=Math.hypot(x2-x1,y2-y1),nx=-(y2-y1)/d,ny=(x2-x1)/d,w=Math.max(2,Math.round(d/90));let p='';
+  for(let i=0;i<=40;i++){const t=i/40,o=11*Math.sin(t*Math.PI*w)*(1-.25*t);p+=(i?'L':'M')+(x1+(x2-x1)*t+nx*o).toFixed(1)+' '+(y1+(y2-y1)*t+ny*o).toFixed(1)}
+  s+=`<path d="${p}" fill="none" stroke="#0b1b3a" stroke-opacity=".3" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="${p}" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="${p}" fill="none" stroke="${sp}" stroke-width="4" stroke-dasharray="0.1 12" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="${x1}" cy="${y1}" rx="12" ry="10" fill="${c}"/><circle cx="${x1-5}" cy="${y1-5}" r="4.5" fill="#fff"/><circle cx="${x1+5}" cy="${y1-5}" r="4.5" fill="#fff"/><circle cx="${x1-5}" cy="${y1-4.5}" r="2" fill="#111"/><circle cx="${x1+5}" cy="${y1-4.5}" r="2" fill="#111"/><path d="M${x1} ${y1+9}l0 7m0 0l-3 3m3-3l3 3" stroke="#e11d48" stroke-width="1.6" fill="none"/>`}
+ $('ov').innerHTML=s;
+ $('info').innerHTML='🪜 Tangga: '+Object.keys(L).map(a=>a+'→'+L[a]).join(', ')+'<br>🐍 Ular: '+Object.keys(S).map(a=>a+'→'+S[a]).join(', ')})();
+function place(i){const p=P[i],[x,y]=xy(p.pos),dx=P.length>1?(i?1.5:-1.5):0;p.el.style.left=(x/6+dx)+'%';p.el.style.top=(y/6.4)+'%'}
+function hop(i){const e=P[i].el;e.classList.remove('hop');void e.offsetWidth;e.classList.add('hop')}
+function say(t){$('msg').textContent=t}
+function render(){$('players').innerHTML=P.map((p,i)=>`<div class="pl ${i==cur&&!over?'on':''}"><span style="font-size:28px">${EM[i]}</span><b>${p.n}<div class="t">Kotak ${p.pos||'START'}</div></b><span class="s">${p.sc}</span></div>`).join('');
+ $('who').textContent=P.length?`Giliran: ${EM[cur]} ${P[cur].n}`:'Tekan MULAI'}
+let over=false;
+function clearFx(){document.querySelector('.cell.f').classList.remove('win');$('confetti').classList.add('hide')}
+function celebrate(){document.querySelector('.cell.f').classList.add('win');const c=$('confetti'),cl=['#ff4d4d','#ffb703','#4ade80','#38bdf8','#a78bfa','#f472b6'];c.innerHTML='';
+ for(let i=0;i<90;i++){const e=document.createElement('i');e.style.cssText=`left:${Math.random()*100}%;background:${cl[i%6]};animation-delay:${Math.random()*1.5}s;animation-duration:${2.5+Math.random()*2}s;width:${6+Math.random()*8}px;height:${10+Math.random()*10}px`;c.appendChild(e)}
+ c.classList.remove('hide');setTimeout(()=>c.classList.add('hide'),8000)}
+function startGame(){clearFx();mode=+document.querySelector('input[name=m]:checked').value;
+ document.querySelectorAll('.pawn').forEach(e=>e.remove());P=[];
+ for(let i=0;i<mode;i++){const e=document.createElement('div');e.className='pawn';e.style.zIndex=5+i;e.innerHTML=`<i style="background:${COL[i]}">${EM[i]}</i>`;$('board').appendChild(e);
+  P.push({n:$('n'+i).value.trim()||'Pemain '+(i+1),pos:0,sc:0,el:e});place(i)}
+ ST={t:0,c:0};cur=0;over=false;busy=false;deck=sh(Q.map((_,i)=>i));$('intro').classList.add('hide');$('win').classList.add('hide');$('qm').classList.add('hide');
+ $('dice').disabled=false;$('dice').textContent='⚀';render();musicSync();say('Klik dadu untuk mulai melangkah!')}
+function resetGame(){clearFx();$('win').classList.add('hide');$('qm').classList.add('hide');busy=true;over=true;musicSync();$('dice').disabled=true;$('intro').classList.remove('hide')}
+function roll(){if(busy||over)return;busy=true;const d=$('dice');d.disabled=true;d.classList.add('roll');say('Mengocok dadu…');let n=0;
+ const iv=setInterval(()=>{d.textContent='⚀⚁⚂⚃⚄⚅'[Math.random()*6|0];sfx('tick');if(++n>9){clearInterval(iv);d.classList.remove('roll');const v=1+(Math.random()*6|0);d.textContent='⚀⚁⚂⚃⚄⚅'[v-1];say(`Dadu: ${v}. Jawab soal dengan benar agar ${P[cur].n} maju ${v} kotak!`);setTimeout(()=>ask(v),600)}},80)}
+function walk(v){const p=P[cur],t=Math.min(100,p.pos+v),i=cur;
+ const iv=setInterval(()=>{p.pos++;place(i);hop(i);sfx('step');if(p.pos>=t){clearInterval(iv);setTimeout(land,350)}},300)}
+let pv=0;
+function ask(v){const p=P[cur];pv=v;if(!deck.length)deck=sh(Q.map((_,i)=>i));cq=Q[deck.pop()];
+ $('qtag').textContent=`${EM[cur]} ${p.n} • Dadu ${v} • Benar = maju ${v} kotak`;
+ $('qtext').textContent=cq[0];$('qfb').innerHTML='';$('bCont').classList.add('hide');
+ $('qopts').innerHTML=cq[1].map((o,i)=>`<button class="opt" data-i="${i}"><b>${'ABCD'[i]}</b><span>${o}</span></button>`).join('');
+ $('qm').classList.remove('hide')}
+function go(to,msg){const p=P[cur];say(msg);sfx(to>p.pos?'up':'down');const e=p.el;e.classList.add('slow');p.pos=to;place(cur);setTimeout(()=>{e.classList.remove('slow');render();next()},1700)}
+function land(){const p=P[cur],f=p.pos;render();if(f>=100)return win();
+ if(S[f])go(S[f],`🐍 ${p.n} digigit ular dan turun ke kotak ${S[f]}!`);
+ else if(L[f])go(L[f],`🪜 ${p.n} naik tangga ke kotak ${L[f]}!`);
+ else next()}
+function answer(i){const ok=i==cq[2],p=P[cur];lastOK=ok;ST.t++;if(ok)ST.c++;sfx(ok?'ok':'no');if(ok)p.sc+=10;
+ document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(k==cq[2])b.classList.add('ok');else if(k==i)b.classList.add('no')});
+ let extra=ok?`🚶 Pion ${p.n} akan maju ${pv} kotak!`:`⏸ Jawaban salah, pion tetap di ${p.pos?'kotak '+p.pos:'START'}.`;
+ $('qfb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'✅ BENAR! +10 poin':'❌ SALAH! Kunci jawaban: '+'ABCD'[cq[2]]}<br>💡 ${cq[3]}<br>${extra}</div>`;
+ $('bCont').classList.remove('hide');render()}
+function cont(){$('qm').classList.add('hide');const p=P[cur];
+ if(lastOK){say(`${p.n} maju ${pv} kotak!`);walk(pv)}else{say(`${p.n} tetap di ${p.pos?'kotak '+p.pos:'START'}.`);setTimeout(next,700)}}
+function next(){if(P.length>1)cur=1-cur;busy=false;$('dice').disabled=false;render();say(`Giliran ${P[cur].n}. Klik dadu!`)}
+function win(){sfx('win');celebrate();over=true;musicSync();busy=true;$('dice').disabled=true;const w=P[cur];
+ $('wname').textContent=`🎉 ${w.n} Menang! 🎉`;$('wsc').innerHTML=P.map(p=>`<p style="font-size:18px;margin:4px">${p.n}: <b>${p.sc} poin</b></p>`).join('')+'<p>Selamat telah menaklukkan petualangan suku banyak!</p>';setTimeout(()=>$('win').classList.remove('hide'),1500)}
+let AC,muted=false;
+function tone(f,d,t='sine',v=.15,at=0,f2,m){if(muted&&!m)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+at;o.type=t;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}}
+const SFX={click:()=>tone(660,.07,'square',.06),tick:()=>tone(300+Math.random()*300,.05,'square',.07),step:()=>tone(520,.08,'triangle',.12),
+ ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.15,i*.1)),no:()=>{tone(220,.3,'sawtooth',.12);tone(165,.35,'sawtooth',.12,.2)},
+ up:()=>tone(300,.9,'triangle',.15,0,1200),down:()=>tone(900,.9,'sawtooth',.1,0,120),win:()=>[523,659,784,659,784,1047,1319].forEach((f,i)=>tone(f,.25,'triangle',.18,i*.15))};
+const sfx=k=>SFX[k]();
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.matches('.opt,#dice,#mute,#mus'))sfx('click')});
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇 Suara mati':'🔊 Suara';if(!muted)sfx('click')};
+let pref=true,mTimer=0,mStep=0,mNext=0;
+const MEL=[4,7,4,0,2,4,7,null,9,9,7,4,5,7,9,null,5,9,5,0,2,5,9,null,7,5,4,2,2,null,0,null],BASS=[0,-3,-7,-5];
+const hz=(st,b)=>b*Math.pow(2,st/12);
+function mSched(){while(mNext<AC.currentTime+.4){const i=mStep%32,at=mNext-AC.currentTime,n=MEL[i];
+ if(n!=null)tone(hz(n,523.25),.22,'triangle',.05,at,0,1);
+ if(i%2==0)tone(hz(BASS[i>>3],130.81),.3,'sine',.09,at,0,1);
+ if(i%4==2)tone(1800,.03,'square',.012,at,0,1);
+ mStep++;mNext+=.25}}
+function musicOn(){if(mTimer)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();mNext=AC.currentTime+.1;mTimer=setInterval(mSched,100)}catch(e){}}
+function musicOff(){clearInterval(mTimer);mTimer=0}
+function musicSync(){pref&&P.length&&!over&&!$('p-game').classList.contains('hide')?musicOn():musicOff()}
+$('mus').onclick=()=>{pref=!pref;$('mus').textContent=pref?'🎵 Musik':'🔇 Musik mati';musicSync()};
+let ST={t:0,c:0};
+const TJ=['Menjelaskan pengertian, bentuk umum, derajat, koefisien, dan konstanta suku banyak.','Menyelesaikan penjumlahan, pengurangan, dan perkalian suku banyak.','Menentukan hasil bagi dan sisa pembagian suku banyak (pembagian bersusun dan Horner).','Menentukan nilai suku banyak dengan metode substitusi.','Menggunakan teorema sisa dan teorema faktor untuk menyelesaikan masalah.'];
+$('tjl').innerHTML=TJ.map(t=>`<li>${t}</li>`).join('');
+$('rts').innerHTML=TJ.map((t,i)=>`<div class="rr"><span>${t}</span><select class="rt" data-l="Tujuan ${i+1}"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></div>`).join('');
+function showTab(k){['tuj','mat','game','ref'].forEach(t=>{$('p-'+t).classList.toggle('hide',t!=k);document.querySelector(`.tabs [data-t=${t}]`).classList.toggle('on',t==k)});
+ musicSync();if(k=='game'&&!P.length)$('intro').classList.remove('hide');
+ if(k=='ref')$('stat').textContent=ST.t?`Hasil latihan soal: ${ST.c} benar dari ${ST.t} soal (${Math.round(ST.c/ST.t*100)}%).`:'Kamu belum menjawab soal. Mainkan Latihan Soal dulu agar hasilnya tampil di sini.'}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+function dl(){const R=['REFLEKSI PEMBELAJARAN - SUKU BANYAK','Nama: '+($('rnama').value||'-'),$('stat').textContent,'','Tingkat pemahaman (1-4):'];
+ document.querySelectorAll('.rt').forEach((s,i)=>R.push('- '+TJ[i]+' : '+s.value));
+ document.querySelectorAll('.rq').forEach(t=>R.push('',t.dataset.l+':',t.value||'-'));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([R.join('\n')],{type:'text/plain'}));a.download='refleksi-suku-banyak.txt';a.click()}
+$('dice').onclick=roll;$('bStart').onclick=startGame;$('bReset').onclick=resetGame;$('bCont').onclick=cont;
+$('bHelp').onclick=()=>$('help').classList.remove('hide');
+showTab('tuj');
+$('qopts').onclick=e=>{const b=e.target.closest('.opt');if(b&&!b.disabled)answer(+b.dataset.i)};
+document.querySelectorAll('input[name=m]').forEach(r=>r.onchange=()=>$('l1').classList.toggle('hide',document.querySelector('input[name=m]:checked').value!='2'));
+</script></body></html>
